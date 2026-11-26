@@ -105,7 +105,7 @@ code { font-family:ui-monospace,Consolas,monospace; }
     camera.start().then(function () {
       status.textContent = 'Camera running';
     }).catch(function (e) {
-      status.textContent = 'Camera unavailable: ' + e.message;
+      status.textContent = 'Camera unavailable. Allow access and reload.';
     });
   });
 })();
