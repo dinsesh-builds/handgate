@@ -1,0 +1,11 @@
+{
+  "name": "handgate",
+  "version": "0.1.0",
+  "description": "MediaPipe landmark smoothing and confidence gating without dependencies",
+  "main": "handgate.js",
+  "scripts": {
+    "test": "node --test tests/handgate.test.js",
+    "check": "node --check handgate.js"
+  },
+  "license": "MIT"
+}

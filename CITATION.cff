@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+title: HandGate
+type: software
+authors:
+  - name: dinsesh-builds
+repository-code: https://github.com/dinsesh-builds/handgate
+url: https://dinsesh-builds.github.io/handgate/
+license: MIT
+keywords:
+  - mediapipe
+  - hand-tracking
+  - javascript
+  - smoothing
+  - computer-vision

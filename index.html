@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>HandGate demo</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/hands.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+<script defer src="handgate.js"></script>
+<style>
+:root { --bg:#f5f6f6; --surface:#fff; --text:#182226; --muted:#617078; --border:#d6dde0; --accent:#0d6c70; }
+:root[data-theme="dark"] { --bg:#0f1518; --surface:#161f22; --text:#e6edef; --muted:#98a8ad; --border:#2b393d; --accent:#74cec6; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui,sans-serif; }
+header { display:flex; align-items:center; gap:16px; padding:14px 24px; background:var(--surface); border-bottom:1px solid var(--border); }
+.brand { font-weight:650; }
+button { font:inherit; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:6px; padding:6px 12px; cursor:pointer; }
+button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.status { margin-left:auto; color:var(--muted); font-size:13px; }
+main { max-width:900px; margin:0 auto; padding:24px; }
+.video-wrap { position:relative; aspect-ratio:16/9; background:#0b0f11; border-radius:10px; overflow:hidden; border:1px solid var(--border); }
+#input { display:none; }
+#canvas { width:100%; height:100%; display:block; }
+.note { color:var(--muted); font-size:13px; margin-top:12px; }
+code { font-family:ui-monospace,Consolas,monospace; }
+@media (max-width:600px) { header { padding:12px 16px; } main { padding:16px; } }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">HandGate</span>
+  <button id="theme" type="button">Dark</button>
+  <span class="status" id="status" role="status" aria-live="polite">Waiting for camera</span>
+</header>
+<main>
+  <div class="video-wrap">
+    <video id="input" playsinline muted></video>
+    <canvas id="canvas"></canvas>
+  </div>
+  <p class="note">Landmarks are smoothed with a One Euro filter. A letter is accepted only when model confidence passes the gate and a majority of recent frames agree. Camera frames stay on this device.</p>
+  <p class="note">Use it with <code>model.onnx</code> from an ASL project, or adapt <code>extractFeatures</code> to your own classifier.</p>
+</main>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('theme');
+  if (localStorage.getItem('handgateTheme') === 'dark') root.setAttribute('data-theme', 'dark');
+  function sync() { btn.textContent = root.getAttribute('data-theme') === 'dark' ? 'Light' : 'Dark'; }
+  btn.addEventListener('click', function () {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    if (dark) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', 'dark');
+    localStorage.setItem('handgateTheme', dark ? 'light' : 'dark');
+    sync();
+  });
+  sync();
+
+  var gate = null;
+  var status = document.getElementById('status');
+  var video = document.getElementById('input');
+  var canvas = document.getElementById('canvas');
+  var ctx = canvas.getContext('2d');
+
+  function onResults(results) {
+    ctx.save();
+    ctx.scale(-1, 1);
+    ctx.drawImage(results.image, -canvas.width, 0, canvas.width, canvas.height);
+    ctx.restore();
+
+    if (!results.multiHandLandmarks || !results.multiHandLandmarks.length) {
+      status.textContent = 'No hand detected';
+      gate.reset();
+      return;
+    }
+
+    var raw = results.multiHandLandmarks[0];
+    var result = gate.update(raw, 100, Date.now());
+    if (!result.valid) {
+      status.textContent = 'Landmarks unreadable';
+      return;
+    }
+
+    window.drawConnectors(ctx, raw, window.HAND_CONNECTIONS, { color: '#74cec6', lineWidth: 2 });
+    window.drawLandmarks(ctx, raw, { color: '#e6edef', lineWidth: 1, radius: 3 });
+
+    status.textContent = result.confident
+      ? 'Confidence gate passed, 63 features ready'
+      : 'Below confidence gate, features still available';
+  }
+
+  window.addEventListener('load', function () {
+    gate = new window.HandGate.HandGate({ threshold: 35, minCount: 4 });
+    var hands = new window.Hands({ locateFile: function (f) {
+      return 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/' + f;
+    }});
+    hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.75, minTrackingConfidence: 0.65 });
+    hands.onResults(onResults);
+    var camera = new window.Camera(video, {
+      onFrame: async function () { await hands.send({ image: video }); },
+      width: 1280,
+      height: 720
+    });
+    camera.start().then(function () {
+      status.textContent = 'Camera running';
+    }).catch(function (e) {
+      status.textContent = 'Camera unavailable: ' + e.message;
+    });
+  });
+})();
+</script>
+</body>
+</html>
