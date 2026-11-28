@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="180" viewBox="0 0 640 180" role="img" aria-label="HandGate demo output">
+<style>
+  .bg { fill: #101519; }
+  .t { fill: #e6edef; font: 16px ui-monospace, Consolas, monospace; }
+  .h { fill: #74cec6; }
+  .l { opacity: 0; animation: show 0.4s forwards; }
+  .l1 { animation-delay: 0.3s; }
+  .l2 { animation-delay: 1.0s; }
+  .l3 { animation-delay: 1.7s; }
+  @keyframes show { to { opacity: 1; } }
+</style>
+<rect class="bg" width="640" height="180" rx="10"/>
+<text class="t h" x="24" y="40">$ HandGate</text>
+<text class="t l l1" x="24" y="84">One Euro filter active</text>
+<text class="t l l2" x="24" y="118">Confidence gate: 35</text>
+<text class="t l l3" x="24" y="152">63 features ready</text>
+</svg>

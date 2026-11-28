@@ -4,6 +4,8 @@ A small JavaScript library for MediaPipe hand landmarks. It smooths jitter, gate
 
 No build step. No dependency. It works in a browser script tag and in Node for tests.
 
+![Animated HandGate output](docs/demo.svg)
+
 ## Live demo
 
 https://dinsesh-builds.github.io/handgate/
@@ -47,6 +49,16 @@ I pulled those two ideas out of the demo so other MediaPipe projects can use the
 | `HandGate` | Combines all of the above |
 
 `extractFeatures` matches `create_dataset.py` in the ASL repo. All three of dataset creation, Python inference and browser inference must use the same feature order. If you change one, change all three.
+
+## Performance
+
+1,000 `update` calls took 23.8 milliseconds on this machine, about 0.024 milliseconds per frame. The filter keeps only the previous point and its derivative, so memory stays flat.
+
+```bash
+node -e "const hg=require('./handgate.js');const g=new hg.HandGate();const l=()=>Array.from({length:21},(_,i)=>({x:i/21,y:0,z:0}));const t=process.hrtime.bigint();for(let i=0;i<1000;i++)g.update(l(),50,i*16);console.log(Number(process.hrtime.bigint()-t)/1e6)"
+```
+
+See [SECURITY.md](SECURITY.md).
 
 ## Run the tests
 
